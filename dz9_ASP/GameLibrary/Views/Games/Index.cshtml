@@ -1,0 +1,72 @@
+﻿@model List<GameLibrary.Models.Game>
+
+@{
+    bool isCompletedPage = ViewBag.IsCompletedPage == true;
+    ViewData["Title"] = isCompletedPage ? "Пройдені ігри" : "Game Library";
+}
+
+<h2>@(isCompletedPage ? "Пройдені ігри" : "Game Library — Усі ігри")</h2>
+
+@if (ViewBag.Message != null)
+{
+    <div class="alert alert-success">
+        @ViewBag.Message
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a asp-action="Create" class="btn btn-primary">+ Додати гру</a>
+
+    <div class="btn-group">
+        <a asp-action="Index" class="btn @(isCompletedPage ? "btn-outline-secondary" : "btn-secondary")">Усі ігри</a>
+        <a asp-action="Completed" class="btn @(isCompletedPage ? "btn-secondary" : "btn-outline-secondary")">Пройдені</a>
+    </div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Ігор у списку поки немає.</p>
+}
+else
+{
+    <table class="table table-bordered table-striped align-middle">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Назва</th>
+                <th>Жанр</th>
+                <th>Рейтинг</th>
+                <th>Статус</th>
+                <th>Дії</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td><strong>@item.Title</strong></td>
+                    <td>@item.Genre</td>
+                    <td>@item.Rating / 10</td>
+                    <td>
+                        @if (item.IsCompleted)
+                        {
+                            <span class="badge bg-success">Пройдено</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">У процесі</span>
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Детальніше</a>
+
+                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-danger">Видалити</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

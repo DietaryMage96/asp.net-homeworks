@@ -1,0 +1,29 @@
+﻿@model GameLibrary.Models.Game?
+
+@{
+    ViewData["Title"] = "Деталі гри";
+}
+
+<h2>Інформація про гру</h2>
+
+@if (Model == null)
+{
+    <div class="alert alert-danger" style="max-width: 450px;">
+        Гру з таким ID не знайдено.
+    </div>
+}
+else
+{
+    <div class="card p-3 mb-3" style="max-width: 450px;">
+        <h4 class="mb-3">@Model.Title</h4>
+        <p><strong>ID:</strong> @Model.Id</p>
+        <p><strong>Жанр:</strong> @Model.Genre</p>
+        <p><strong>Рейтинг:</strong> @Model.Rating / 10</p>
+        <p class="mb-0">
+            <strong>Статус:</strong>
+            @(Model.IsCompleted ? "Пройдено" : "Не пройдено")
+        </p>
+    </div>
+}
+
+<a asp-action="Index" class="btn btn-secondary">Назад до списку</a>
