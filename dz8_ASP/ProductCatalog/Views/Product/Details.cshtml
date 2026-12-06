@@ -1,0 +1,15 @@
+﻿@model ProductCatalog.Models.Product
+
+@{
+    ViewData["Title"] = "Деталі товару";
+}
+
+<h2>Інформація про товар</h2>
+
+<div class="card p-3 mb-3" style="max-width: 400px;">
+    <p><strong>ID:</strong> @Model.Id</p>
+    <p><strong>Назва:</strong> @Model.Name</p>
+    <p><strong>Ціна:</strong> @Model.Price грн</p>
+</div>
+
+<a asp-action="Index" class="btn btn-secondary">Назад до каталогу</a>
