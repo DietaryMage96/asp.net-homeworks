@@ -1,0 +1,66 @@
+﻿@using SocialHub.Controllers
+@model SocialHub.Models.Post
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between text-muted small mb-2">
+            <span>Автор: <strong>@Model.Author</strong></span>
+            <span>@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+        </div>
+        <h2 class="card-title mb-3">@Model.Title</h2>
+        <p class="card-text" style="white-space: pre-line;">@Model.Text</p>
+
+        <hr />
+        <div class="d-flex gap-2">
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">← До всіх постів</a>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning btn-sm">Редагувати</a>
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline"
+                  onsubmit="return confirm('Видалити пост?');">
+                <button type="submit" class="btn btn-danger btn-sm">Видалити пост</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<h4>Коментарі (@Model.Comments.Count)</h4>
+
+<form asp-action="AddComment" method="post" class="card card-body shadow-sm mb-4">
+    <input type="hidden" name="postId" value="@Model.Id" />
+    @if (string.IsNullOrEmpty(AccountController.CurrentUser))
+    {
+        <div class="mb-2">
+            <input type="text" name="author" class="form-control" placeholder="Ваше ім'я" required />
+        </div>
+    }
+    <div class="mb-2">
+        <textarea name="text" class="form-control" rows="2" placeholder="Напишіть коментар..." required></textarea>
+    </div>
+    <div>
+        <button type="submit" class="btn btn-primary btn-sm">Додати коментар</button>
+    </div>
+</form>
+
+@if (!Model.Comments.Any())
+{
+    <p class="text-muted">Коментарів ще немає.</p>
+}
+else
+{
+    <div class="list-group mb-4">
+        @foreach (var comment in Model.Comments)
+        {
+            <div class="list-group-item d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="fw-bold">@comment.Author <span class="text-muted fw-normal small ms-2">@comment.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span></div>
+                    <div>@comment.Text</div>
+                </div>
+                <form asp-action="DeleteComment" asp-route-id="@comment.Id" method="post">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Видалити коментар">✕</button>
+                </form>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,57 @@
+﻿@model IEnumerable<SocialHub.Models.Post>
+@{
+    ViewData["Title"] = "Усі пости";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Усі пости</h2>
+    <a asp-action="Create" class="btn btn-primary">Створити пост</a>
+</div>
+
+<form method="get" asp-action="Index" class="row g-2 mb-4">
+    <div class="col-sm-8 col-md-6">
+        <input type="text" name="author" value="@ViewBag.SearchAuthor" class="form-control" placeholder="Пошук за автором..." />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-dark">Знайти</button>
+        @if (!string.IsNullOrEmpty(ViewBag.SearchAuthor as string))
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Скинути</a>
+        }
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-warning">Постів не знайдено.</div>
+}
+else
+{
+    <div class="row row-cols-1 g-3">
+        @foreach (var post in Model)
+        {
+            var shortText = post.Text.Length > 150 ? post.Text.Substring(0, 150) + "..." : post.Text;
+
+            <div class="col">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between text-muted small mb-1">
+                            <span>Автор: <strong>@post.Author</strong></span>
+                            <span>@post.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+                        </div>
+                        <h5 class="card-title">@post.Title</h5>
+                        <p class="card-text">@shortText</p>
+                        <div class="d-flex gap-2">
+                            <a asp-action="Details" asp-route-id="@post.Id" class="btn btn-sm btn-outline-primary">Переглянути</a>
+                            <a asp-action="Edit" asp-route-id="@post.Id" class="btn btn-sm btn-outline-warning">Редагувати</a>
+                            <form asp-action="Delete" asp-route-id="@post.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Видалити цей пост?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

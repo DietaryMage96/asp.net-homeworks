@@ -1,0 +1,39 @@
+﻿@model IEnumerable<SocialHub.Models.Post>
+@{
+    ViewData["Title"] = "Головна";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0">Стрічка постів</h2>
+            <a asp-controller="Posts" asp-action="Create" class="btn btn-primary">+ Новий пост</a>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info">Поки що немає жодного поста. Створи перший!</div>
+        }
+        else
+        {
+            @foreach (var post in Model)
+            {
+                var shortText = post.Text.Length > 150 ? post.Text.Substring(0, 150) + "..." : post.Text;
+
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between text-muted small mb-1">
+                            <span><strong>@post.Author</strong></span>
+                            <span>@post.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+                        </div>
+                        <h5 class="card-title">@post.Title</h5>
+                        <p class="card-text">@shortText</p>
+                        <a asp-controller="Posts" asp-action="Details" asp-route-id="@post.Id" class="btn btn-sm btn-outline-primary">
+                            Читати далі
+                        </a>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>

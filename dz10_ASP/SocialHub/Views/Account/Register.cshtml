@@ -1,0 +1,21 @@
+﻿@model SocialHub.Models.User
+@{
+    ViewData["Title"] = "Реєстрація";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <h2 class="mb-3">Реєстрація</h2>
+        <form asp-action="Register" method="post" class="card card-body shadow-sm">
+            <div class="mb-3">
+                <label class="form-label">Логін</label>
+                <input asp-for="Username" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Пароль</label>
+                <input asp-for="Password" type="password" class="form-control" required />
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Зареєструватися</button>
+        </form>
+    </div>
+</div>
