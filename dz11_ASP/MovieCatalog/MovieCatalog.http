@@ -1,0 +1,39 @@
+@MovieCatalog_HostAddress = http://localhost:5250
+
+### 1. Отримати всі фільми
+GET {{MovieCatalog_HostAddress}}/api/movies
+Accept: application/json
+
+### 2. Знайти фільм за Id
+GET {{MovieCatalog_HostAddress}}/api/movies/5
+Accept: application/json
+
+### 3. Перевірка 404 за неіснуючим Id
+GET {{MovieCatalog_HostAddress}}/api/movies/999
+Accept: application/json
+
+### 4. Знайти фільм за назвою
+GET {{MovieCatalog_HostAddress}}/api/movies/by-title/Interstellar
+Accept: application/json
+
+### 5. Фільтрація лише за жанром
+GET {{MovieCatalog_HostAddress}}/api/movies/search?genre=Sci-Fi
+Accept: application/json
+
+### 6. Фільтрація за жанром та мінімальним рейтингом
+GET {{MovieCatalog_HostAddress}}/api/movies/search?genre=Sci-Fi&minRating=8.5
+Accept: application/json
+
+### 7. Додати новий фільм
+POST {{MovieCatalog_HostAddress}}/api/movies
+Content-Type: application/json
+
+{
+  "title": "Tenet",
+  "genre": "Sci-Fi",
+  "year": 2020,
+  "rating": 7.3
+}
+
+### 8. Видалити фільм за Id (додаткове завдання)
+DELETE {{MovieCatalog_HostAddress}}/api/movies/5
