@@ -1,0 +1,133 @@
+﻿using AutoMapper;
+using Bll.DTO;
+using BLL.DTO;
+using Dll.Filters;
+using Dll.Repository;
+using Domain.Models;
+using System.Linq.Expressions;
+using static System.Net.WebRequestMethods;
+using System.Linq.Expressions;
+
+namespace Bll.Services
+{
+    public class MovieService
+    {
+        private readonly IMovieRepository _movieRepository;
+        private readonly IMapper _mapper;
+
+        public MovieService(IMovieRepository movieRepository, IMapper mapper)
+        {
+            _movieRepository = movieRepository;
+            _mapper = mapper;
+        }
+
+        public async Task<MovieDto?> CreateAsync(CreateMovieDto dto)
+        {
+            if (dto == null) return null;
+
+            var movies = await _movieRepository.GetAllAsync();
+            if (movies.Any(m => m.Title == dto.Title)) return null;
+
+            var movie = _mapper.Map<Movie>(dto);
+            movie.IsPublished = false;
+            await _movieRepository.Add(movie);
+            return _mapper.Map<MovieDto>(movie);
+        }
+
+        public async Task<MovieDto?> GetByIdAsync(int id, bool includeUnpublished = false)
+        {
+            var movie = await _movieRepository.GetByIdAsync(id);
+            if (movie == null || (!includeUnpublished && !movie.IsPublished))
+            {
+                return null;
+            }
+
+            return _mapper.Map<MovieDto>(movie);
+        }
+
+        public async Task<List<MovieDto>> GetAllAsync()
+        {
+            var movies = await _movieRepository.GetAllAsync();
+            return _mapper.Map<List<MovieDto>>(movies);
+        }
+
+        public async Task<MovieDto?> UpdateAsync(int id, UpdateMovieDto dto)
+        {
+            if (dto == null) return null;
+
+            var movie = await _movieRepository.GetByIdAsync(id);
+            if (movie == null) return null;
+
+            _mapper.Map(dto, movie);
+
+            await _movieRepository.Update(movie);
+            return _mapper.Map<MovieDto>(movie);
+        }
+
+        public async Task<bool> DeleteAsync(int id)
+        {
+            var movie = await _movieRepository.GetByIdAsync(id);
+            if (movie == null) return false;
+
+            await _movieRepository.Delete(movie);
+            return true;
+        }
+
+        public async Task<PagedResult<MovieDto>> SearchMovieByFilterAsync(MovieFilter filter)
+        {
+            const int maxPageSize = 50;
+
+            var page = filter.Page < 1 ? 1 : filter.Page;
+            var pageSize = filter.PageSize < 1
+                ? 10
+                : (filter.PageSize > maxPageSize ? maxPageSize : filter.PageSize);
+
+            var name = filter.Name?.Trim();
+            var genre = filter.Genre?.Trim();
+            var descr = filter.Descr?.Trim();
+            var country = filter.Country?.Trim();
+            var key = filter.Key?.Trim();
+
+            Expression<Func<Movie, bool>> predicate = m =>
+                (!filter.Id.HasValue || m.Id == filter.Id.Value) &&
+                (string.IsNullOrEmpty(name) || m.Title.Contains(name)) &&
+                (string.IsNullOrEmpty(genre) || (m.Genre != null && m.Genre.Contains(genre))) &&
+                (!filter.Year.HasValue || m.ReleaseYear == filter.Year.Value) &&
+                (string.IsNullOrEmpty(descr) || (m.Description != null && m.Description.Contains(descr))) &&
+                (string.IsNullOrEmpty(country) || (m.Country != null && m.Country.Contains(country))) &&
+                (string.IsNullOrEmpty(key) ||
+                    m.Title.Contains(key) ||
+                    (m.Description != null && m.Description.Contains(key)));
+
+            var (movies, totalCount) = await _movieRepository.SearchByFilterAsync(predicate, page, pageSize);
+
+            return new PagedResult<MovieDto>
+            {
+                Items = _mapper.Map<List<MovieDto>>(movies),
+                TotalCount = totalCount,
+                Page = page,
+                PageSize = pageSize
+            };
+        }
+
+        public async Task<bool> PublishAsync(int id)
+        {
+            var movie = await _movieRepository.GetByIdAsync(id);
+            if (movie == null) return false;
+
+            movie.IsPublished = true;
+            await _movieRepository.Update(movie);
+            return true;
+        }
+
+        public async Task<bool> UnpublishAsync(int id)
+        {
+            var movie = await _movieRepository.GetByIdAsync(id);
+            if (movie == null) return false;
+
+            movie.IsPublished = false;
+            await _movieRepository.Update(movie);
+            return true;
+        }
+    }
+}
